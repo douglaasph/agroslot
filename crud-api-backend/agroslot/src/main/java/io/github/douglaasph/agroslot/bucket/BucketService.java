@@ -4,6 +4,7 @@ import io.github.douglaasph.agroslot.config.props.MinioProps;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
 import io.minio.http.Method;
 
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -64,6 +65,19 @@ public class BucketService {
                     .build();
 
             return publicClient.getPresignedObjectUrl(object);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void delete(String fileName) {
+        try {
+            var object = RemoveObjectArgs
+                    .builder()
+                    .bucket(props.getBucketName())
+                    .object(fileName)
+                    .build();
+            client.removeObject(object);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

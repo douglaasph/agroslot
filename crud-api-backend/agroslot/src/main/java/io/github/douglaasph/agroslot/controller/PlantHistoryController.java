@@ -40,11 +40,20 @@ public class PlantHistoryController {
     }
 
     @GetMapping(value = "/{plantId}")
-    public ResponseEntity<List<PlantHistoryResponse>> create(
+    public ResponseEntity<List<PlantHistoryResponse>> getAllImages(
             @PathVariable Integer plantId
     ) {
         return ResponseEntity.ok(
                 service.getAllImages(plantId)
         );
+    }
+
+
+    @DeleteMapping(value = "/{id}")
+    public ResponseEntity<Void> delete(
+            @PathVariable Integer id
+    ) {
+        service.deleteHistory(id);
+        return ResponseEntity.noContent().build();
     }
 }

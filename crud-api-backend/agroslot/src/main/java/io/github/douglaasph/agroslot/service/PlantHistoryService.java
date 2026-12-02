@@ -114,4 +114,18 @@ public class PlantHistoryService {
 
         return s3Key;
     }
+
+    @Transactional
+    public void deleteHistory(Integer id) {
+        var history = plantHistoryRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Histórico da planta não encontrado: " + id));
+
+        String fileName = history.getFotoUrl();
+
+        plantHistoryRepository.delete(history);
+
+        if (fileName != null && !fileName.isBlank()) {
+            bucketService.delete(fileName);
+        }
+    }
 }

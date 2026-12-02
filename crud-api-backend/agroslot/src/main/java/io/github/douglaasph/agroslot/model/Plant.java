@@ -1,5 +1,6 @@
 package io.github.douglaasph.agroslot.model;
 
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -18,6 +19,8 @@ import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "plantas",
@@ -46,6 +49,13 @@ public class Plant {
 
     @Column(name = "posicao_y", nullable = false)
     private Integer posicaoY;
+
+    @Column(name = "status", nullable = false)
+    private PlantStatus status;
+
+    @CreationTimestamp
+    @Column(name = "criado_em", nullable = false, updatable = false)
+    private LocalDate criadoEm;
 
     // Muitas plantas pertencem a UMA plantacao 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

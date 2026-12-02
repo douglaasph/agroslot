@@ -5,6 +5,8 @@ import io.github.douglaasph.agroslot.model.EspeciePlanta;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.time.LocalDate;
+
 
 @Getter
 @AllArgsConstructor
@@ -16,6 +18,7 @@ public class PlantResponse {
     private String nome;
     private Integer posicaoX;
     private Integer posicaoY;
+    private LocalDate criadoEm;
 
     public static PlantResponse from (Plant plant) {
         return new PlantResponse(
@@ -24,7 +27,8 @@ public class PlantResponse {
             plant.getEspecie(),
             plant.getNome(),
             plant.getPosicaoX(),
-            plant.getPosicaoY()
+            plant.getPosicaoY(),
+                plant.getCriadoEm()
         );
     }
 }

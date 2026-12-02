@@ -8,4 +8,6 @@ import java.util.List;
 public interface PlantHistoryRepository extends JpaRepository<PlantHistory, Integer> {
 
     List<PlantHistory> findByPlantaIdOrderByUploadDateDesc(Integer plantaId);
+
+    List<PlantHistory> findByPlantaId(Integer id);
 }

@@ -2,6 +2,8 @@ package io.github.douglaasph.agroslot.service;
 
 import java.util.List;
 
+import io.github.douglaasph.agroslot.model.PlantHistory;
+import io.github.douglaasph.agroslot.repository.PlantHistoryRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,12 +21,19 @@ public class PlantService {
 
     private final PlantRepository plantRepository;
     private final PlantationRepository plantationRepository;
+    private final PlantHistoryRepository plantHistoryRepository;
+    private final PlantHistoryService plantHistoryService;
 
     public PlantService(
             PlantRepository plantRepository,
-            PlantationRepository plantationRepository) {
+            PlantationRepository plantationRepository,
+            PlantHistoryRepository plantHistoryRepository,
+            PlantHistoryService plantHistoryService
+    ) {
         this.plantRepository = plantRepository;
         this.plantationRepository = plantationRepository;
+        this.plantHistoryRepository = plantHistoryRepository;
+        this.plantHistoryService = plantHistoryService;
     }
 
     @Transactional
@@ -124,6 +133,11 @@ public class PlantService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Planta não encontrada."));
+
+        List<PlantHistory> histories = plantHistoryRepository.findByPlantaId(plant.getId());
+        for (PlantHistory history : histories) {
+            plantHistoryService.deleteHistory(history.getId(), userId);
+        }
 
         plantRepository.delete(plant);
     }

@@ -3,6 +3,7 @@ package io.github.douglaasph.agroslot.service;
 import java.util.List;
 
 import io.github.douglaasph.agroslot.model.PlantHistory;
+import io.github.douglaasph.agroslot.model.PlantStatus;
 import io.github.douglaasph.agroslot.repository.PlantHistoryRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -28,8 +29,7 @@ public class PlantService {
             PlantRepository plantRepository,
             PlantationRepository plantationRepository,
             PlantHistoryRepository plantHistoryRepository,
-            PlantHistoryService plantHistoryService
-    ) {
+            PlantHistoryService plantHistoryService) {
         this.plantRepository = plantRepository;
         this.plantationRepository = plantationRepository;
         this.plantHistoryRepository = plantHistoryRepository;
@@ -57,6 +57,7 @@ public class PlantService {
         plant.setNome(nome.trim());
         plant.setPosicaoX(posicaoX);
         plant.setPosicaoY(posicaoY);
+        plant.setStatus(PlantStatus.SAUDAVEL);
 
         return saveWithPositionConflictHandling(plant);
     }
@@ -89,10 +90,12 @@ public class PlantService {
                         "Planta não encontrada."));
 
         Integer novaPosicaoX = posicaoX != null
-                ? posicaoX : plant.getPosicaoX();
+                ? posicaoX
+                : plant.getPosicaoX();
 
         Integer novaPosicaoY = posicaoY != null
-                ? posicaoY : plant.getPosicaoY();
+                ? posicaoY
+                : plant.getPosicaoY();
 
         Plantation plantation = plant.getPlantacao();
 
@@ -191,18 +194,17 @@ public class PlantService {
     }
 
     private void validatePositionInBounds(
-        Integer plantationRows,
-        Integer plantationCols,
-        Integer positionX,
-        Integer positionY
-    ) {
+            Integer plantationRows,
+            Integer plantationCols,
+            Integer positionX,
+            Integer positionY) {
         if (positionX > plantationRows) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
+                    HttpStatus.BAD_REQUEST,
                     "A planta não pode ficar numa posição X maior do que a sua quantidade de linhas.");
         } else if (positionY > plantationCols) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
+                    HttpStatus.BAD_REQUEST,
                     "A planta não pode ficar numa posição Y maior do que a sua quantidade de colunas.");
         }
     }

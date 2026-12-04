@@ -1,4 +1,5 @@
 CREATE TYPE especie_planta AS ENUM ('SOJA');
+CREATE TYPE planta_status AS ENUM ('SAUDAVEL', 'ATENCAO', 'DOENTE');
 
 CREATE TABLE usuarios (
     id                       INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -26,6 +27,8 @@ CREATE TABLE plantas (
     posicao_x    INT NOT NULL,
     posicao_y    INT NOT NULL,
     plantacao_id INT NOT NULL,
+    status planta_status NOT NULL DEFAULT 'SAUDAVEL',
+    criado_em DATE NOT NULL,
     CONSTRAINT fk_plantas_plantacao
         FOREIGN KEY (plantacao_id) REFERENCES plantacao (id)
         ON DELETE CASCADE,

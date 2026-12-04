@@ -53,7 +53,7 @@ export default function HomeScreen({ navigation }) {
       if (!res.success) {
         setFetchError(true);
       } else {
-        setPlantations(res.plantations)
+        setPlantations(res.plantations);
       }
     }
     tryGetPlantations();
@@ -117,10 +117,10 @@ export default function HomeScreen({ navigation }) {
 
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <Text style={{ color: Colors.softGray.color }}>Ocupação</Text>
-                  <Text style={{ color: Colors.softGray.color }}>{p.linhas}/{p.capacidade} slots</Text>
+                  <Text style={{ color: Colors.softGray.color }}>{p.slotsOcupados}/{p.capacidade} slots</Text>
                 </View>
 
-                <LineProgress current={p.linhas} max={p.capacidade} />
+                <LineProgress current={p.slotsOcupados} max={p.capacidade} />
               </Pressable>
             </BasicCard>
           ))}

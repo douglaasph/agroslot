@@ -88,7 +88,7 @@ export default function Plant({ navigation, route }) {
         if (!icon) {
             if (status == 'SAUDAVEL') {
                 return { backgroundColor: Colors.colorPrimaryLight.color, color: Colors.white.color }
-            } else if (status == 'danger') {
+            } else if (status == 'PERIGO') {
                 return { backgroundColor: Colors.colorDanger.color, color: Colors.whiteBackground.backgroundColor }
             } else {
                 return { backgroundColor: Colors.softGray.color }
@@ -96,7 +96,7 @@ export default function Plant({ navigation, route }) {
         } else {
             if (status == 'SAUDAVEL') {
                 return { color: Colors.colorPrimaryLight.color }
-            } else if (status == 'danger') {
+            } else if (status == 'PERIGO') {
                 return { color: Colors.colorDanger.color }
             } else {
                 return { color: Colors.softGray.color }

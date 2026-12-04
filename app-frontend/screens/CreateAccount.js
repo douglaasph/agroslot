@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import ThemedStyles, { Colors } from "../styles/stylesheets";
 import BackButtonTest from "../components/BackButtonTest";
 import { useState } from "react";
@@ -93,7 +93,7 @@ export default function CreateAccount({ navigation }) {
     }
 
     return (
-        <View style={[styles.container, { width: '100%' }]}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} style={[styles.container, { width: '100%' }]}>
             <LinearGradient
                 colors={[Colors.colorPrimaryLight.color, Colors.colorGrass.color]}
                 start={{ x: 0, y: 0 }}
@@ -170,6 +170,6 @@ export default function CreateAccount({ navigation }) {
                     <StatusBar style="auto" />
                 </ScrollView>
             </LinearGradient>
-        </View>
+        </KeyboardAvoidingView>
     );
 }

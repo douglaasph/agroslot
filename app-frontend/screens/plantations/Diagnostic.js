@@ -90,16 +90,6 @@ export default function Diagnostic({ navigation, route }) {
                             : <Text>Não foi possível carregar a imagem...</Text>}
                     </View>
 
-                    <BasicCard style={{ alignItems: 'center', borderWidth: 4, borderColor: Colors.textColor.color, padding: 0, gap: 0, shadowOpacity: 0.4, flexDirection: 'row', flex: 1 }}>
-                        <View style={{ backgroundColor: Colors.colorSoil.color, alignSelf: 'stretch', paddingVertical: 18, borderTopLeftRadius: 8, borderBottomLeftRadius: 8, flex: 1 }}>
-                            <Text style={{ fontSize: 22, color: Colors.white.color, textAlign: 'center', fontWeight: '700' }}>Confiança</Text>
-                            <Text style={{ fontSize: 18, color: Colors.white.color, textAlign: 'center', fontWeight: '700' }}>do Diagnóstico</Text>
-                        </View>
-                        <View style={{ backgroundColor: Colors.colorParchment.color, alignSelf: 'stretch', justifyContent: 'center', paddingVertical: 18, borderBottomEndRadius: 8, borderTopEndRadius: 8, flex: 1 }}>
-                            <Text style={{ fontSize: 24, textAlign: 'center', fontWeight: '600' }}>{plantHistory?.nivelSaudePredicao || '...'}%</Text>
-                        </View>
-                    </BasicCard>
-
                 </ScrollView>
             </View>
 

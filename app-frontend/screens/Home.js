@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import ThemedStyles, { Colors } from "../styles/stylesheets";
 import Popup from "../components/Modal";
 import { useEffect, useState } from "react";
@@ -60,7 +60,7 @@ export default function HomeScreen({ navigation }) {
   }, [refresh]);
 
   return (
-    <View style={[styles.container, { backgroundColor: Colors.background.backgroundColor, minHeight: '100%', justifyContent: 'flex-start' }]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} style={[styles.container, { backgroundColor: Colors.background.backgroundColor, minHeight: '100%', justifyContent: 'flex-start' }]}>
       <LinearGradient
         colors={[Colors.colorPrimaryLight.color, Colors.colorGrass.color]}
         start={{ x: 0, y: 0 }}
@@ -145,6 +145,6 @@ export default function HomeScreen({ navigation }) {
 
       </Popup>
       <StatusBar style="auto" />
-    </View >
+    </KeyboardAvoidingView >
   );
 }

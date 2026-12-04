@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, Text, View, ScrollView, ActivityIndicator } from "react-native";
+import { Alert, Pressable, Text, View, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import BasicButton from "../../components/BasicButton";
 import CreatePlantationForm from "../../components/CreatePlantationForm";
 import CreatePlantForm from "../../components/CreatePlantForm";
@@ -84,7 +84,7 @@ export default function Plantation({ navigation, route }) {
     }
 
     return (
-        <View style={[styles.container, { backgroundColor: Colors.colorParchment.color, minHeight: '100%', justifyContent: 'flex-start' }]}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} style={[styles.container, { backgroundColor: Colors.colorParchment.color, minHeight: '100%', justifyContent: 'flex-start' }]}>
             <View style={{ justifyContent: 'flex-start', paddingLeft: 20, paddingBottom: 5, flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingTop: 30, width: '100%', backgroundColor: Colors.whiteBackground.backgroundColor }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
                     <Pressable onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Home' }] })} style={{ backgroundColor: Colors.background.backgroundColor, borderRadius: '25%', padding: 6 }}>
@@ -198,7 +198,7 @@ export default function Plantation({ navigation, route }) {
             {loadingPlants ? <ActivityIndicator size="large" color={Colors.white.color} style={{ alignSelf: 'center', bottom: '50%', position: 'absolute' }} /> : null}
 
             <StatusBar style="auto" />
-        </View >
+        </KeyboardAvoidingView>
     );
 }
 

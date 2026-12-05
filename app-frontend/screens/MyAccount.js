@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { Button, View } from "react-native";
+import { Button, KeyboardAvoidingView, Platform, View } from "react-native";
 import ThemedStyles, { Colors } from "../styles/stylesheets";
 import BasicButton from "../components/BasicButton";
 import { StatusBar } from "expo-status-bar";
@@ -36,7 +36,7 @@ export default function MyAccount({ navigation }) {
     }, [])
 
     return (
-        <View style={[styles.container, { backgroundColor: Colors.background.backgroundColor, minHeight: '100%', justifyContent: 'flex-start', gap: 10 }]}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} style={[styles.container, { backgroundColor: Colors.background.backgroundColor, minHeight: '100%', justifyContent: 'flex-start', gap: 10 }]}>
             <LinearGradient
                 colors={[Colors.colorPrimaryLight.color, Colors.colorGrass.color]}
                 start={{ x: 0, y: 0 }}
@@ -92,6 +92,6 @@ export default function MyAccount({ navigation }) {
             <BasicButton color={Colors.colorDanger.color} title="Sair da conta" onPress={handleLogout} />
 
             <StatusBar style="auto" />
-        </View >
+        </KeyboardAvoidingView>
     );
 }

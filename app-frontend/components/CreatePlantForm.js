@@ -49,7 +49,8 @@ export default function CreatePlant({ onCancel, onCreate, posicao_x, posicao_y, 
                 posicaoX,
                 posicaoY,
                 especie,
-                plantacaoId: plantation_id });
+                plantacaoId: plantation_id
+            });
 
             if (!res.success) {
                 setSubmitErrorMessage(res.error);
@@ -89,7 +90,7 @@ export default function CreatePlant({ onCancel, onCreate, posicao_x, posicao_y, 
             }
         }
 
-      tryEditPlant({ nome: nomePlanta, especie: 'SOJA', posicaoX, posicaoY, plant_id: originalPlant.id });
+        tryEditPlant({ nome: nomePlanta, especie: 'SOJA', posicaoX, posicaoY, plant_id: originalPlant.id });
     }
 
     return (

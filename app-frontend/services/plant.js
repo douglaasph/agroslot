@@ -1,70 +1,70 @@
 import { apiDelete, apiFetch, apiPost, apiPut } from "./api";
 
-export async function getPlantsByPlantationId({plantationId, rows, cols}) {
-    const res = await apiFetch(`/plant/${plantationId}`);
+export async function getPlantsByPlantationId({ plantationId, rows, cols }) {
+  const res = await apiFetch(`/plant/${plantationId}`);
 
-    if (!res.ok) {
-        const data = await res.json();
-
-        return { error: data.message || data.error, success: false }
-    }
-
+  if (!res.ok) {
     const data = await res.json();
-    const formattedPlants = formatPlants({plants: data, capacidadeX: rows, capacidadeY: cols});
 
-    return { error: '', success: true, plants: formattedPlants }
+    return { error: data.message || data.error, success: false }
+  }
+
+  const data = await res.json();
+  const formattedPlants = formatPlants({ plants: data, capacidadeX: rows, capacidadeY: cols });
+
+  return { error: '', success: true, plants: formattedPlants }
 }
 
 export async function createPlant({ nome, especie, posicaoX, posicaoY, plantacaoId }) {
-    const res = await apiPost('/plant',{ 
-        nome, 
-        especie,
-        posicaoX,
-        posicaoY,
-        plantacaoId
-    });
+  const res = await apiPost('/plant', {
+    nome,
+    especie,
+    posicaoX,
+    posicaoY,
+    plantacaoId
+  });
 
-    if (!res.ok) {
-        const data = await res.json();
+  if (!res.ok) {
+    const data = await res.json();
 
-        return { error: data.message || data.error, success: false }
-    }
+    return { error: data.message || data.error, success: false }
+  }
 
-    return { error: '', success: true }
+  return { error: '', success: true }
 }
 
 export async function editPlant({ nome, especie, posicaoX, posicaoY, planta_id }) {
-    const res = await apiPut(`/plant/${planta_id}`,{ 
-        nome, 
-        especie,
-        posicaoX,
-        posicaoY
-    });
+  const res = await apiPut(`/plant/${planta_id}`, {
+    nome,
+    especie,
+    posicaoX,
+    posicaoY
+  });
 
-    if (!res.ok) {
-        const data = await res.json();
-
-        return { error: data.message || data.error, success: false }
-    }
-
+  if (!res.ok) {
     const data = await res.json();
 
-    return { error: '', success: true, plant: data }
+    return { error: data.message || data.error, success: false }
+  }
+
+  const data = await res.json();
+
+  return { error: '', success: true, plant: data }
 }
 
 export async function deletePlant({ plantId }) {
-    const res = await apiDelete(`/plant/${plantId}`);
+  const res = await apiDelete(`/plant/${plantId}`);
 
-    if (!res.ok) {
-        const data = await res.json();
+  if (!res.ok) {
+    const data = await res.json();
 
-        return { error: data.message || data.error, success: false }
-    }
+    return { error: data.message || data.error, success: false }
+  }
 
-    return { error: '', success: true }
+  return { error: '', success: true }
 }
 
-function formatPlants({plants, capacidadeX, capacidadeY}) {
+function formatPlants({ plants, capacidadeX, capacidadeY }) {
   const plantsMap = new Map(
     plants.map((plant) => [
       `${plant.posicaoX}-${plant.posicaoY}`,
@@ -86,7 +86,8 @@ function formatPlants({plants, capacidadeX, capacidadeY}) {
           posicaoX: plant.posicaoX,
           posicaoY: plant.posicaoY,
           available: false,
-          status: 'healthy'
+          status: plant.status,
+          criado_em: plant.criadoEm
         });
       } else {
         result.push({
@@ -95,7 +96,7 @@ function formatPlants({plants, capacidadeX, capacidadeY}) {
           especie_planta: '',
           posicaoX: x,
           posicaoY: y,
-          available: true
+          available: true,
         });
       }
     }

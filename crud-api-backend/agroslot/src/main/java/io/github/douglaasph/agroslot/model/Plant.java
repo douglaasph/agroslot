@@ -23,12 +23,10 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "plantas",
-uniqueConstraints = @UniqueConstraint(
-name = "uq_plantas_posicao",
-columnNames = {"plantacao_id", "posicao_x", "posicao_y"}))
-@Getter 
-@Setter 
+@Table(name = "plantas", uniqueConstraints = @UniqueConstraint(name = "uq_plantas_posicao", columnNames = {
+        "plantacao_id", "posicao_x", "posicao_y" }))
+@Getter
+@Setter
 @NoArgsConstructor
 public class Plant {
 
@@ -50,14 +48,16 @@ public class Plant {
     @Column(name = "posicao_y", nullable = false)
     private Integer posicaoY;
 
-    @Column(name = "status", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(nullable = true, columnDefinition = "status")
     private PlantStatus status;
 
     @CreationTimestamp
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDate criadoEm;
 
-    // Muitas plantas pertencem a UMA plantacao 
+    // Muitas plantas pertencem a UMA plantacao
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "plantacao_id", nullable = false)
     private Plantation plantacao;

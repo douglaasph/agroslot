@@ -50,8 +50,10 @@ export function NumericInput({
     placeholder,
     value,
     onChangeValue,
+    onFocus,
     error = false,
     errorMessage = '',
+    native_id = '',
 }) {
     const handleChange = (text) => {
         const sanitized = text.replace(/[^0-9]/g, "");

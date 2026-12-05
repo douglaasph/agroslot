@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import ThemedStyles, { Colors } from "../styles/stylesheets";
 import Popup from "../components/Modal";
 import { useEffect, useState } from "react";
@@ -53,14 +53,14 @@ export default function HomeScreen({ navigation }) {
       if (!res.success) {
         setFetchError(true);
       } else {
-        setPlantations(res.plantations)
+        setPlantations(res.plantations);
       }
     }
     tryGetPlantations();
   }, [refresh]);
 
   return (
-    <View style={[styles.container, { backgroundColor: Colors.background.backgroundColor, minHeight: '100%', justifyContent: 'flex-start' }]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} style={[styles.container, { backgroundColor: Colors.background.backgroundColor, minHeight: '100%', justifyContent: 'flex-start' }]}>
       <LinearGradient
         colors={[Colors.colorPrimaryLight.color, Colors.colorGrass.color]}
         start={{ x: 0, y: 0 }}
@@ -117,10 +117,10 @@ export default function HomeScreen({ navigation }) {
 
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <Text style={{ color: Colors.softGray.color }}>Ocupação</Text>
-                  <Text style={{ color: Colors.softGray.color }}>{p.linhas}/{p.capacidade} slots</Text>
+                  <Text style={{ color: Colors.softGray.color }}>{p.slotsOcupados}/{p.capacidade} slots</Text>
                 </View>
 
-                <LineProgress current={p.linhas} max={p.capacidade} />
+                <LineProgress current={p.slotsOcupados} max={p.capacidade} />
               </Pressable>
             </BasicCard>
           ))}
@@ -145,6 +145,6 @@ export default function HomeScreen({ navigation }) {
 
       </Popup>
       <StatusBar style="auto" />
-    </View >
+    </KeyboardAvoidingView >
   );
 }

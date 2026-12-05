@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, Text, View, ScrollView, Linking, Image, ActivityIndicator } from "react-native";
 import BasicButton from "../../components/BasicButton";
 import CreatePlantForm from "../../components/CreatePlantForm";
@@ -11,6 +11,7 @@ import BasicCard from "../../components/BasicCard";
 import LineProgress from "../../components/LineProgress";
 import * as ImagePicker from 'expo-image-picker';
 import { getHistoryByPlantId, sendImageForDiagnosis } from "../../services/planthistory";
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function Plant({ navigation, route }) {
     const { rawPlant } = route.params;
@@ -85,17 +86,17 @@ export default function Plant({ navigation, route }) {
 
     function getStyle({ status, icon }) {
         if (!icon) {
-            if (status == 'healthy') {
-                return { backgroundColor: Colors.colorPrimaryLight.color }
-            } else if (status == 'danger') {
+            if (status == 'SAUDAVEL') {
+                return { backgroundColor: Colors.colorPrimaryLight.color, color: Colors.white.color }
+            } else if (status == 'PERIGO') {
                 return { backgroundColor: Colors.colorDanger.color, color: Colors.whiteBackground.backgroundColor }
             } else {
                 return { backgroundColor: Colors.softGray.color }
             }
         } else {
-            if (status == 'healthy') {
+            if (status == 'SAUDAVEL') {
                 return { color: Colors.colorPrimaryLight.color }
-            } else if (status == 'danger') {
+            } else if (status == 'PERIGO') {
                 return { color: Colors.colorDanger.color }
             } else {
                 return { color: Colors.softGray.color }
@@ -189,6 +190,12 @@ export default function Plant({ navigation, route }) {
         }
     }
 
+    useFocusEffect(
+        useCallback(() => {
+            getHistory(rawPlant.id);
+        }, [])
+    );
+
     return (
         <View style={[styles.container, { backgroundColor: Colors.colorParchment.color, minHeight: '100%', justifyContent: 'flex-start' }]}>
             <View style={{ justifyContent: 'flex-start', paddingLeft: 20, paddingBottom: 5, flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingTop: 30, width: '100%', backgroundColor: Colors.whiteBackground.backgroundColor }}>
@@ -219,9 +226,9 @@ export default function Plant({ navigation, route }) {
                     <View style={{ flex: 1 }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                             <Text style={{ fontSize: 18, fontWeight: '600' }}>{plant?.nome}</Text>
-                            <Text style={[getStyle({ status: plant?.status, icon: false }), { padding: 5, borderRadius: '5%' }]}>{plant?.status || 'Saudável'}</Text>
+                            <Text style={[getStyle({ status: plant?.status, icon: false }), { padding: 5, borderRadius: '5%' }]}>{capitalize({ text: plant?.status }) || 'Saudável'}</Text>
                         </View>
-                        <Text style={{ color: Colors.softGray.color }}>Cadastrada em: {plant?.created || '...'}</Text>
+                        <Text style={{ color: Colors.softGray.color }}>Cadastrada em: {plant?.criado_em ? new Date(plant?.criado_em).toLocaleDateString('pt-BR') : '...'}</Text>
                         <Text style={{ color: Colors.softGray.color }}>Posição: linha {currentX ? currentX : '...'} coluna {currentY ? currentY : '...'}</Text>
                     </View>
                 </BasicCard>
@@ -336,7 +343,7 @@ export function HistoryCard({ prediction, date, confidence, onPress, photoUrl })
                         : <Ionicons size={34} name="image" />}
                 </View>
                 <View style={{ flexGrow: 2 }}>
-                    <Text style={{ fontSize: 16 }}>{prediction ? formatPrediction({ prediction }) : '...'}</Text>
+                    <Text style={{ fontSize: 16 }}>{prediction ? capitalize({ text: prediction }) : '...'}</Text>
                     <Text style={{ color: Colors.softGray.color, fontSize: 14 }}>{formattedDate || '...'}</Text>
                 </View>
                 <View style={{ flexGrow: 1, flexDirection: 'column' }}>
@@ -349,9 +356,9 @@ export function HistoryCard({ prediction, date, confidence, onPress, photoUrl })
     )
 }
 
-export function formatPrediction({ prediction }) {
-    if (prediction) {
-        return prediction
+export function capitalize({ text }) {
+    if (text) {
+        return text
             .replace(/_/g, ' ')
             .toLowerCase()
             .replace(/\b\w/g, (char) => char.toUpperCase());

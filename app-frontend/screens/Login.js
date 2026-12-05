@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import ThemedStyles, { Colors } from "../styles/stylesheets";
 import BasicButton from "../components/BasicButton";
 import Input from "../components/BasicInput";
@@ -64,7 +64,7 @@ export default function LoginScreen({ navigation }) {
   }
 
   return (
-    <View style={[styles.container]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} style={[styles.container]}>
       <LinearGradient
         colors={[Colors.colorPrimaryLight.color, Colors.colorGrass.color]}
         start={{ x: 0, y: 0 }}
@@ -117,6 +117,6 @@ export default function LoginScreen({ navigation }) {
 
         <StatusBar style="auto" />
       </LinearGradient>
-    </View>
+    </KeyboardAvoidingView>
   );
 }

@@ -3,10 +3,11 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View, ScrollView, Image, Alert } from "react-native";
 import ThemedStyles, { Colors } from "../../styles/stylesheets";
-import { formatPrediction } from "./Plant";
+import { capitalize } from "./Plant";
 import BasicButton from "../../components/BasicButton";
 import BasicCard from "../../components/BasicCard";
 import Popup from "../../components/Modal";
+import { deleteDiagnosis } from "../../services/planthistory";
 
 export default function Diagnostic({ navigation, route }) {
     const { plant } = route.params;
@@ -22,6 +23,17 @@ export default function Diagnostic({ navigation, route }) {
             setFetchError(True);
         }
     }, []);
+
+    async function tryDelete() {
+        const res = await deleteDiagnosis({ plantHistory: plantHistory.id });
+
+        if (!res.success) {
+            Alert.alert("Erro", 'Erro ao excluir diagnóstico.');
+        } else {
+            Alert.alert("Sucesso", "Diagnóstico excluído com sucesso!");
+            navigation.goBack();
+        }
+    }
 
     return (
         <View style={[styles.container, { backgroundColor: Colors.whiteBackground.backgroundColor, minHeight: '100%', justifyContent: 'flex-start' }]}>
@@ -68,7 +80,7 @@ export default function Diagnostic({ navigation, route }) {
                             <Text style={{ fontSize: 16, color: Colors.white.color, textAlign: 'center' }}>Resultado</Text>
                         </View>
                         <View style={{ backgroundColor: Colors.background.backgroundColor, alignSelf: 'stretch', padding: 8, borderBottomEndRadius: 8, borderBottomStartRadius: 8 }}>
-                            <Text style={{ fontSize: 18, textAlign: 'center', fontWeight: '600' }}>{plantHistory?.predicao ? formatPrediction({ prediction: plantHistory?.predicao }) : '...'}</Text>
+                            <Text style={{ fontSize: 18, textAlign: 'center', fontWeight: '600' }}>{plantHistory?.predicao ? capitalize({ text: plantHistory?.predicao }) : '...'}</Text>
                         </View>
                     </BasicCard>
 
@@ -77,16 +89,6 @@ export default function Diagnostic({ navigation, route }) {
                             <Image source={{ uri: plantHistory.foto_url }} resizeMode="cover" style={{ width: '100%', height: '100%', borderRadius: 10 }} />
                             : <Text>Não foi possível carregar a imagem...</Text>}
                     </View>
-
-                    <BasicCard style={{ alignItems: 'center', borderWidth: 4, borderColor: Colors.textColor.color, padding: 0, gap: 0, shadowOpacity: 0.4, flexDirection: 'row', flex: 1 }}>
-                        <View style={{ backgroundColor: Colors.colorSoil.color, alignSelf: 'stretch', paddingVertical: 18, borderTopLeftRadius: 8, borderBottomLeftRadius: 8, flex: 1 }}>
-                            <Text style={{ fontSize: 22, color: Colors.white.color, textAlign: 'center', fontWeight: '700' }}>Confiança</Text>
-                            <Text style={{ fontSize: 18, color: Colors.white.color, textAlign: 'center', fontWeight: '700' }}>do Diagnóstico</Text>
-                        </View>
-                        <View style={{ backgroundColor: Colors.colorParchment.color, alignSelf: 'stretch', justifyContent: 'center', paddingVertical: 18, borderBottomEndRadius: 8, borderTopEndRadius: 8, flex: 1 }}>
-                            <Text style={{ fontSize: 24, textAlign: 'center', fontWeight: '600' }}>{plantHistory?.nivelSaudePredicao || '...'}%</Text>
-                        </View>
-                    </BasicCard>
 
                 </ScrollView>
             </View>
@@ -106,7 +108,7 @@ export default function Diagnostic({ navigation, route }) {
 
                 <View style={{ flexDirection: 'row', justifyContent: 'space-around', paddingTop: 15 }}>
                     <BasicButton color={Colors.softGray.color} title="Cancelar" onPress={() => setPopupDeleteVisible(false)} />
-                    <BasicButton color={Colors.colorDanger.color} title="Deletar" onPress={() => Alert.alert("feature", 'soon')} />
+                    <BasicButton color={Colors.colorDanger.color} title="Deletar" onPress={tryDelete} />
                 </View>
             </Popup>
 

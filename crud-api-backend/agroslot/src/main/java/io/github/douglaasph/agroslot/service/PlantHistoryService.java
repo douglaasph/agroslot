@@ -5,15 +5,18 @@ import io.github.douglaasph.agroslot.bucket.BucketService;
 import io.github.douglaasph.agroslot.client.MlServiceClient;
 import io.github.douglaasph.agroslot.client.MlServiceRepresentation;
 import io.github.douglaasph.agroslot.dto.plantationHistory.PlantHistoryResponse;
+import io.github.douglaasph.agroslot.model.Doencas;
 import io.github.douglaasph.agroslot.model.Plant;
 import io.github.douglaasph.agroslot.model.PlantHistory;
+import io.github.douglaasph.agroslot.model.PlantStatus;
 import io.github.douglaasph.agroslot.repository.PlantHistoryRepository;
 import io.github.douglaasph.agroslot.repository.PlantRepository;
-import jakarta.persistence.EntityNotFoundException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,6 +26,8 @@ import java.util.UUID;
 
 @Service
 public class PlantHistoryService {
+    private static final double CONFIDENCE_THRESHOLD_DOENTE = 75.0;
+
     private final PlantHistoryRepository plantHistoryRepository;
     private final PlantRepository plantRepository;
     private final BucketService bucketService;
@@ -40,7 +45,10 @@ public class PlantHistoryService {
         this.mlServiceClient = mlServiceClient;
     }
 
-    public List<PlantHistoryResponse> getAllImages(Integer plantId) {
+    @Transactional(readOnly = true)
+    public List<PlantHistoryResponse> getAllImages(Integer plantId, String userId) {
+        findOwnedPlant(plantId, userId);
+
         return plantHistoryRepository.findByPlantaIdOrderByUploadDateDesc(plantId).stream()
                 .map(h -> new PlantHistoryResponse(
                         h.getId(),
@@ -52,11 +60,10 @@ public class PlantHistoryService {
                 .toList();    }
 
     @Transactional
-    public PlantHistory createHistoryWithImage(Integer plantId, MultipartFile file) {
+    public PlantHistory createHistoryWithImage(Integer plantId, MultipartFile file, String userId) {
         MediaType mediaType = resolveType(file);
 
-        Plant plant = plantRepository.findById(plantId)
-                .orElseThrow(() -> new EntityNotFoundException("Planta não encontrada: " + plantId));
+        Plant plant = findOwnedPlant(plantId, userId);
 
         MlServiceRepresentation resultMlService;
         try {
@@ -64,10 +71,18 @@ public class PlantHistoryService {
             resultMlService = responseEntity != null ? responseEntity.getBody() : null;
 
             if (resultMlService == null) {
-                throw new IllegalStateException("O serviço de Machine Learning retornou uma resposta vazia.");
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_GATEWAY,
+                        "O serviço de Machine Learning retornou uma resposta vazia."
+                );
             }
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException("Falha ao comunicar com o microsserviço de Machine Learning: " + e.getMessage(), e);
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Falha ao comunicar com o microsserviço de Machine Learning.",
+                    e);
         }
 
         String s3Key = uploadImageToStorage(file, mediaType);
@@ -77,23 +92,73 @@ public class PlantHistoryService {
         history.setFotoUrl(s3Key);
         history.setNivelSaudePredicao(resultMlService.getConfidencePercentage());
         history.setPredicao(resultMlService.getPredictedClass());
+
+        if (resultMlService.getPredictedClass() == Doencas.PLANTA_SAUDAVEL) {
+            plant.setStatus(PlantStatus.SAUDAVEL);
+        } else {
+            if (resultMlService.getConfidencePercentage() < CONFIDENCE_THRESHOLD_DOENTE) {
+                plant.setStatus(PlantStatus.ATENCAO);
+            } else {
+                plant.setStatus(PlantStatus.DOENTE);
+            }
+        }
+
         return plantHistoryRepository.save(history);
+    }
+
+    @Transactional
+    public void deleteHistory(Integer id, String userId) {
+        Integer numericUserId = parseUserId(userId);
+
+        PlantHistory history = plantHistoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Histórico da planta não encontrado."));
+
+        Integer ownerId = history.getPlanta().getPlantacao().getUsuario().getId();
+        if (!ownerId.equals(numericUserId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Histórico da planta não encontrado.");
+        }
+
+        String fileName = history.getFotoUrl();
+
+        plantHistoryRepository.delete(history);
+
+        if (fileName != null && !fileName.isBlank()) {
+            bucketService.delete(fileName);
+        }
     }
 
     private MediaType resolveType(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("O arquivo de imagem não pode estar vazio.");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O arquivo de imagem não pode estar vazio.");
         }
 
         String contentType = file.getContentType();
         if (contentType == null || contentType.isBlank()) {
-            throw new IllegalArgumentException("Content-Type do arquivo não informado");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Content-Type do arquivo não informado.");
         }
 
-        MediaType mediaType = MediaType.parseMediaType(contentType);
+        MediaType mediaType;
+        try {
+            mediaType = MediaType.parseMediaType(contentType);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Content-Type do arquivo inválido.",
+                    e);
+        }
 
         if (!MediaType.IMAGE_PNG.isCompatibleWith(mediaType) && !MediaType.IMAGE_JPEG.isCompatibleWith(mediaType)) {
-            throw new IllegalArgumentException("Apenas arquivos de imagem nos formatos PNG ou JPEG são permitidos.");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Apenas arquivos de imagem nos formatos PNG ou JPEG são permitidos.");
         }
 
         return mediaType;
@@ -113,5 +178,24 @@ public class PlantHistoryService {
         }
 
         return s3Key;
+    }
+
+    private Plant findOwnedPlant(Integer plantId, String userId) {
+        Integer numericUserId = parseUserId(userId);
+        return plantRepository
+                .findByIdAndPlantacao_Usuario_Id(plantId, numericUserId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Planta não encontrada."));
+    }
+
+    private Integer parseUserId(String userId) {
+        try {
+            return Integer.parseInt(userId);
+        } catch (NumberFormatException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Identidade do usuário autenticado inválida.");
+        }
     }
 }

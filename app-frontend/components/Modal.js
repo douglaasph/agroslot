@@ -4,6 +4,8 @@ import {
     StyleSheet,
     Pressable,
     Platform,
+    KeyboardAvoidingView,
+    ScrollView,
 } from 'react-native';
 
 import { BlurView } from 'expo-blur';
@@ -38,19 +40,27 @@ export function ModalContainer({
             onRequestClose={onClose}
             statusBarTranslucent
         >
-            <View style={styles.overlay}>
-                <Pressable
-                    style={StyleSheet.absoluteFill}
-                    onPress={onClose}
-                >
-                    <BlurView
-                        intensity={50}
-                        tint="dark"
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} style={{ flex: 1 }}>
+                <View style={styles.overlay}>
+                    <Pressable
                         style={StyleSheet.absoluteFill}
-                    />
-                </Pressable>
-                {children}
-            </View>
+                        onPress={onClose}
+                    >
+                        <BlurView
+                            intensity={50}
+                            tint="dark"
+                            style={StyleSheet.absoluteFill}
+                        />
+                    </Pressable>
+                    <ScrollView
+                        style={{ flexGrow: 0, width: '100%' }}
+                        contentContainerStyle={{ alignItems: 'center' }}
+                        keyboardShouldPersistTaps="handled"
+                    >
+                        {children}
+                    </ScrollView>
+                </View>
+            </KeyboardAvoidingView>
         </Modal>
     );
 }

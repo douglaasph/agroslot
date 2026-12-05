@@ -12,15 +12,17 @@ public class PlantationResponse {
     private final Integer capacidade;
     private final Integer colunas;
     private final Integer linhas;
+    private final Long slotsOcupados;
     private final String usuarioId;
 
-    public static PlantationResponse from(Plantation p) {
+    public static PlantationResponse from(Plantation p, long slotsOcupados) {
         return new PlantationResponse(
                 p.getId(),
                 p.getNome(),
                 p.getCapacidade(),
                 p.getColunas(),
                 p.getLinhas(),
+                slotsOcupados,
                 String.valueOf(p.getUsuario().getId())
         );
     }

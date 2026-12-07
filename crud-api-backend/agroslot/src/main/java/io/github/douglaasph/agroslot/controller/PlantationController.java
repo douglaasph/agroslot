@@ -2,10 +2,8 @@ package io.github.douglaasph.agroslot.controller;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Optional;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,12 +14,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import io.github.douglaasph.agroslot.dto.CreatePlantationRequest;
 import io.github.douglaasph.agroslot.dto.PlantationResponse;
 import io.github.douglaasph.agroslot.dto.UpdatePlantationRequest;
-import io.github.douglaasph.agroslot.model.Plantation;
 import io.github.douglaasph.agroslot.service.PlantationService;
 import jakarta.validation.Valid;
 
@@ -36,42 +32,35 @@ public class PlantationController {
             @RequestBody @Valid CreatePlantationRequest req,
             Authentication authentication) {
                 
-        Plantation created = plantationService.create(
+        PlantationResponse response = plantationService.create(
                 req.getNome(), 
                 req.getColunas(), 
                 req.getLinhas(), 
                 authentication.getName());
 
-        URI location = URI.create("/plantation/" + created.getId());
-        return ResponseEntity.created(location).body(PlantationResponse.from(created));
+        URI location = URI.create("/plantation/" + response.getId());
+        return ResponseEntity.created(location).body(response);
     }
 
     @GetMapping
     public ResponseEntity<List<PlantationResponse>> list(Authentication authentication) {
-        String userId = authentication.getName();
-
-        List<PlantationResponse> response = plantationService.findAllByUser(userId)
-                .stream()
-                .map(PlantationResponse::from)
-                .toList();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                plantationService.findAllByUser(
+                        authentication.getName()
+                )
+        );
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<PlantationResponse> getById(
             @PathVariable String id,
             Authentication authentication) {
-
-        String userId = authentication.getName();
-
-        PlantationResponse response = plantationService
-                .findByIdAndUser(id, userId)
-                .map(PlantationResponse::from)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Plantation not found"));
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                plantationService.findByIdAndUser(
+                        id,
+                        authentication.getName()
+                )
+        );
     }
     
     @PutMapping("/{id}")
@@ -79,14 +68,15 @@ public class PlantationController {
             @PathVariable Integer id,
             @RequestBody @Valid UpdatePlantationRequest req,
             Authentication authentication) {
-        Plantation updated = plantationService.update(
-                id,
-                authentication.getName(),
-                req.getNome(),
-                req.getColunas(),
-                req.getLinhas());
-
-        return ResponseEntity.ok(PlantationResponse.from(updated));
+        return ResponseEntity.ok(
+                plantationService.update(
+                        id,
+                        authentication.getName(),
+                        req.getNome(),
+                        req.getColunas(),
+                        req.getLinhas()
+                )
+        );
     }
 
     @DeleteMapping("/{id}")

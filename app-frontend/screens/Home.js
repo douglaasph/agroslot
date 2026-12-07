@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import ThemedStyles, { Colors } from "../styles/stylesheets";
 import Popup from "../components/Modal";
 import { useEffect, useState } from "react";
@@ -22,6 +22,7 @@ export default function HomeScreen({ navigation }) {
   const [plantations, setPlantations] = useState([]);
   const [fetchError, setFetchError] = useState(false);
   const [refresh, setRefresh] = useState(false);
+  const [loadingPlantations, setLoadingPlantations] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -45,19 +46,21 @@ export default function HomeScreen({ navigation }) {
   }, []);
 
   useEffect(() => {
+    setLoadingPlantations(true);
     async function tryGetPlantations() {
       const res = await getPlantations();
+      setLoadingPlantations(false);
       if (!res.success) {
         setFetchError(true);
       } else {
-        setPlantations(res.plantations)
+        setPlantations(res.plantations);
       }
     }
     tryGetPlantations();
   }, [refresh]);
 
   return (
-    <View style={[styles.container, { backgroundColor: Colors.background.backgroundColor, minHeight: '100%', justifyContent: 'flex-start' }]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} style={[styles.container, { backgroundColor: Colors.background.backgroundColor, minHeight: '100%', justifyContent: 'flex-start' }]}>
       <LinearGradient
         colors={[Colors.colorPrimaryLight.color, Colors.colorGrass.color]}
         start={{ x: 0, y: 0 }}
@@ -98,6 +101,8 @@ export default function HomeScreen({ navigation }) {
             paddingBottom: 60,
             gap: 10
           }}>
+          {loadingPlantations ? <ActivityIndicator size='large' /> : null}
+
           {plantations?.map((p) => (
             <BasicCard key={p.id} style={{ width: '100%' }}>
               <Pressable style={{ flex: 1, gap: 8 }} onPress={() => navigation.navigate('Plantação', { rawPlantation: p })}>
@@ -112,15 +117,15 @@ export default function HomeScreen({ navigation }) {
 
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <Text style={{ color: Colors.softGray.color }}>Ocupação</Text>
-                  <Text style={{ color: Colors.softGray.color }}>{p.linhas}/{p.capacidade} slots</Text>
+                  <Text style={{ color: Colors.softGray.color }}>{p.slotsOcupados}/{p.capacidade} slots</Text>
                 </View>
 
-                <LineProgress current={p.linhas} max={p.capacidade} />
+                <LineProgress current={p.slotsOcupados} max={p.capacidade} />
               </Pressable>
             </BasicCard>
           ))}
 
-          {plantations.length === 0 ?
+          {plantations.length === 0 & !loadingPlantations ?
             <View>
               <Text style={{ color: Colors.softGray.color, fontWeight: '500' }}>Sem plantações ainda...</Text>
             </View>
@@ -140,6 +145,6 @@ export default function HomeScreen({ navigation }) {
 
       </Popup>
       <StatusBar style="auto" />
-    </View >
+    </KeyboardAvoidingView >
   );
 }

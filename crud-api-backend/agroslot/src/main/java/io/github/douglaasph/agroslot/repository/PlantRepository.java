@@ -29,4 +29,5 @@ public interface PlantRepository extends JpaRepository<Plant, Integer> {
         Integer userId
     );
 
+    Long countByPlantacao_Id(Integer plantationId);
 }

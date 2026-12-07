@@ -4,12 +4,30 @@ import {
     StyleSheet,
     Pressable,
     Platform,
+    KeyboardAvoidingView,
+    ScrollView,
 } from 'react-native';
 
 import { BlurView } from 'expo-blur';
 import { Colors } from '../styles/stylesheets';
 
 export default function Popup({
+    visible,
+    onClose,
+    children,
+}) {
+    return (
+        <ModalContainer visible={visible}
+            onClose={onClose}
+        >
+            <View style={styles.content}>
+                {children}
+            </View>
+        </ModalContainer>
+    );
+}
+
+export function ModalContainer({
     visible,
     onClose,
     children,
@@ -22,22 +40,27 @@ export default function Popup({
             onRequestClose={onClose}
             statusBarTranslucent
         >
-            <View style={styles.overlay}>
-                <Pressable
-                    style={StyleSheet.absoluteFill}
-                    onPress={onClose}
-                >
-                    <BlurView
-                        intensity={50}
-                        tint="dark"
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} style={{ flex: 1 }}>
+                <View style={styles.overlay}>
+                    <Pressable
                         style={StyleSheet.absoluteFill}
-                    />
-                </Pressable>
-
-                <View style={styles.content}>
-                    {children}
+                        onPress={onClose}
+                    >
+                        <BlurView
+                            intensity={50}
+                            tint="dark"
+                            style={StyleSheet.absoluteFill}
+                        />
+                    </Pressable>
+                    <ScrollView
+                        style={{ flexGrow: 0, width: '100%' }}
+                        contentContainerStyle={{ alignItems: 'center' }}
+                        keyboardShouldPersistTaps="handled"
+                    >
+                        {children}
+                    </ScrollView>
                 </View>
-            </View>
+            </KeyboardAvoidingView>
         </Modal>
     );
 }

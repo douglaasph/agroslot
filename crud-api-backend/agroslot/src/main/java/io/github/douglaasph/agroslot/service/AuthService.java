@@ -45,7 +45,7 @@ public class AuthService {
             JwtService jwtService,
             SmtpEmailSender smtpEmailSender,
             @Value("${app.password-reset.secret}") String resetSecret,
-            @Value("${app.frontend-url}") String frontendUrl
+            @Value("${app.website-url}") String frontendUrl
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;

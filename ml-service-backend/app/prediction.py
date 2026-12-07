@@ -25,7 +25,6 @@ def predict_image(image_bytes: bytes) -> dict:
     image_array = np.asarray(image, dtype=np.float32)
     image_array = np.expand_dims(image_array, axis=0)
 
-    # Realiza a predição
     probabilities = model.predict(image_array, verbose=0)[0]
 
     predicted_index = int(np.argmax(probabilities))

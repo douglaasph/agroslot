@@ -34,6 +34,7 @@ export default function CreateAccount({ navigation }) {
         Alert.alert(
             "Sucesso",
             "Conta criada com sucesso! Faça login com as suas credenciais.",
+            [{ text: "OK" }],
             { cancelable: true }
         );
     };

@@ -1,0 +1,125 @@
+# Sobe o AgroSlot inteiro com:  docker compose up --build
+# Antes da primeira vez: copie .env.example para .env e preencha.
+
+services:
+  # Igual ao infra/database/docker-compose.yml
+  postgres:
+    image: postgres:16-alpine
+    container_name: agroslot_db
+    environment:
+      POSTGRES_DB: agroslot_db
+      POSTGRES_USER: agroslot_user
+      POSTGRES_PASSWORD: agroslot_pass_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    # Faz o backend esperar o banco estar pronto antes de subir
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agroslot_user -d agroslot_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [agroslot]
+
+  # Igual ao infra/bucket/docker-compose.yml
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: minio
+    ports:
+      - "9000:9000" # API
+      - "9001:9001" # Console Web
+    volumes:
+      - ./infra/bucket/docs:/data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    networks: [agroslot]
+
+  ml-service:
+    build: ./ml-service-backend
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+    networks: [agroslot]
+
+  backend:
+    build: ./crud-api-backend/agroslot
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      ml-service:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/agroslot_db
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      MINIO_URL: http://minio:9000
+      # Endereço que o celular/navegador usa para abrir as imagens
+      MINIO_PUBLIC_URL: http://${HOST_IP}:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-agroslot.images}
+      APP_JWT_SECRET: ${APP_JWT_SECRET}
+      APP_JWT_EXPIRATION_MS: ${APP_JWT_EXPIRATION_MS:-86400000}
+      MAIL_HOST: ${MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USER: ${MAIL_USER}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_FROM: ${MAIL_FROM}
+      WEBSITE_URL: http://localhost:5173
+      EXPO_URL: http://localhost:8081
+      PASSWORD_RESET_SECRET: ${PASSWORD_RESET_SECRET}
+      ML_SERVICE_URL: http://ml-service:8000
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    networks: [agroslot]
+
+  website:
+    build:
+      context: ./website-frontend
+      args:
+        VITE_API_URL: http://localhost:8080
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+    networks: [agroslot]
+
+  # Servidor do Expo para o Expo Go. O QR code aparece em:
+  #   docker compose logs -f app
+  app:
+    build: ./app-frontend
+    environment:
+      EXPO_PUBLIC_API_BASE_URL: http://${HOST_IP}:8080
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_IP}
+      EXPO_NO_TELEMETRY: "1"
+    ports:
+      - "8081:8081"
+    tty: true
+    stdin_open: true
+    depends_on:
+      - backend
+    networks: [agroslot]
+
+networks:
+  agroslot:
+    name: agroslot
+
+volumes:
+  postgres_data:
+    # Mesmo volume do infra/database/docker-compose.yml: mantém os dados que você já tem.
+    name: database_postgres_data

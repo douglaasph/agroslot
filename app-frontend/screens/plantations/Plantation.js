@@ -205,11 +205,15 @@ export default function Plantation({ navigation, route }) {
 export function PlantSlot({ available, status, onPress }) {
     let color = Colors.colorHealthy.color;
 
+    console.log("O status é: " + status)
+
     switch (status) {
-        case 'danger':
+        case 'DOENTE':
             color = Colors.colorDanger.color;
-        case 'attention':
+            break;
+        case 'ATENCAO':
             color = 'orange'
+            break;
     }
 
     return (

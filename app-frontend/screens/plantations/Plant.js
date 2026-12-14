@@ -88,16 +88,20 @@ export default function Plant({ navigation, route }) {
         if (!icon) {
             if (status == 'SAUDAVEL') {
                 return { backgroundColor: Colors.colorPrimaryLight.color, color: Colors.white.color }
-            } else if (status == 'PERIGO') {
+            } else if (status == 'DOENTE') {
                 return { backgroundColor: Colors.colorDanger.color, color: Colors.whiteBackground.backgroundColor }
+            } else if (status == 'ATENCAO') {
+                return { backgroundColor: Colors.colorWarning.color, color: Colors.whiteBackground.backgroundColor }
             } else {
                 return { backgroundColor: Colors.softGray.color }
             }
         } else {
             if (status == 'SAUDAVEL') {
                 return { color: Colors.colorPrimaryLight.color }
-            } else if (status == 'PERIGO') {
+            } else if (status == 'DOENTE') {
                 return { color: Colors.colorDanger.color }
+            } else if (status == 'ATENCAO') {
+                return { backgroundColor: Colors.colorWarning.color, color: Colors.whiteBackground.backgroundColor }
             } else {
                 return { color: Colors.softGray.color }
             }
@@ -226,7 +230,7 @@ export default function Plant({ navigation, route }) {
                     <View style={{ flex: 1 }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                             <Text style={{ fontSize: 18, fontWeight: '600' }}>{plant?.nome}</Text>
-                            <Text style={[getStyle({ status: plant?.status, icon: false }), { padding: 5, borderRadius: '5%' }]}>{capitalize({ text: plant?.status }) || 'Saudável'}</Text>
+                            <Text style={[getStyle({ status: plant?.status, icon: false }), { padding: 5, borderRadius: 5 }]}>{capitalize({ text: plant?.status }) || 'Saudável'}</Text>
                         </View>
                         <Text style={{ color: Colors.softGray.color }}>Cadastrada em: {plant?.criado_em ? new Date(plant?.criado_em).toLocaleDateString('pt-BR') : '...'}</Text>
                         <Text style={{ color: Colors.softGray.color }}>Posição: linha {currentX ? currentX : '...'} coluna {currentY ? currentY : '...'}</Text>

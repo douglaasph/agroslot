@@ -1,15 +1,14 @@
-import { LinearGradient } from "expo-linear-gradient";
-import { View } from "react-native";
-import ThemedStyles, { Colors } from "../../styles/stylesheets";
-import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, Text } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
+import { validateEmail } from "../../common/Validation";
+import BasicButton from "../../components/BasicButton";
 import BasicCard from "../../components/BasicCard";
 import Input from "../../components/BasicInput";
-import BasicButton from "../../components/BasicButton";
-import { validateEmail } from "../../common/Validation";
 import { changeNameOrEmail, getMe } from "../../services/user";
+import ThemedStyles, { Colors } from "../../styles/stylesheets";
 
 export default function ChangeNameEmail({ navigation }) {
     const styles = ThemedStyles();
@@ -33,6 +32,7 @@ export default function ChangeNameEmail({ navigation }) {
         Alert.alert(
             "Sucesso",
             "Suas alterações foram salvas!",
+            [{text: "OK"}],
             { cancelable: true }
         );
     };

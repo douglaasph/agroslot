@@ -1,15 +1,14 @@
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import { Alert, ScrollView, Text, View } from "react-native";
-import ThemedStyles, { Colors } from "../styles/stylesheets";
-import BackButtonTest from "../components/BackButtonTest";
 import { useState } from "react";
-import BasicButton from "../components/BasicButton";
+import { Alert, ScrollView, Text, View } from "react-native";
 import { validateEmail } from "../common/Validation";
+import BasicButton from "../components/BasicButton";
 import BasicCard from "../components/BasicCard";
 import Input from "../components/BasicInput";
-import { LinearGradient } from "expo-linear-gradient";
-import { Ionicons } from "@expo/vector-icons";
 import { forgotPassword } from "../services/auth";
+import ThemedStyles, { Colors } from "../styles/stylesheets";
 
 export default function RecoverPassword({ navigation }) {
     const styles = ThemedStyles();
@@ -28,6 +27,7 @@ export default function RecoverPassword({ navigation }) {
         Alert.alert(
             "Sucesso",
             "O link foi enviado com sucesso! Por gentileza, cheque o seu email.",
+            [{text: "OK"}],
             { cancelable: true }
         );
     };
